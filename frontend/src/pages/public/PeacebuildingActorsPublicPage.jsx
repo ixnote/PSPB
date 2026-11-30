@@ -11,7 +11,7 @@ const PLATEAU_LGAS = [
   'Langtang North','Langtang South','Mangu','Mikang','Pankshin',"Qua'an Pan",'Riyom','Shendam','Wase',
 ];
 
-const HERO_IMG = 'hero-about.jpg';
+const HERO_IMG = 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446602/pspba/legacy-uploads/d7hs60zxdjhdcekqajlg.jpg';
 
 const inputStyle = {
   padding: '0.5rem 0.75rem',

@@ -10,7 +10,9 @@ Production checklist and options for PSPBA KMS & Website.
 - **JWT_SECRET** — At least 32 characters (required in production; server exits if missing).
 - **NODE_ENV** — Set to `production`.
 - **PORT** — API port (default 4000).
-- **UPLOAD_DIR**, **LOCAL_BACKUP_DIR** — Paths for uploads and backups (optional; defaults under backend).
+- **CLOUDINARY_CLOUD_NAME**, **CLOUDINARY_API_KEY**, **CLOUDINARY_API_SECRET** — Required for new uploads. Use server-side credentials from your Cloudinary product environment.
+- **CLOUDINARY_FOLDER** — Upload folder prefix (default `pspba`). Docker Compose reads these Cloudinary keys from the root `.env` or shell environment.
+- **UPLOAD_DIR**, **LOCAL_BACKUP_DIR** — Paths for legacy local uploads and document backups (optional; defaults under backend).
 - **OLD_DOMAIN**, **NEW_DOMAIN** — For 301 redirect from plateaupeacebuilding.org to pspba.org (optional).
 - **SMTP_HOST**, **SMTP_PORT**, **SMTP_SECURE**, **SMTP_USER**, **SMTP_PASS**, **SMTP_FROM** — For application confirmation emails (optional; when not set, emails are skipped).
 - **STAFF_NOTIFICATION_EMAIL** — Email address to notify when new applications are submitted (optional).

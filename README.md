@@ -21,8 +21,9 @@ Plateau State Peacebuilding Agency (PSPBA) — Knowledge Management System, publ
    ```
 
 2. **Database**
-   - Create DB: `createdb pspba`
-   - Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL` (e.g. `postgresql://localhost:5432/pspba`)
+   - Start PostgreSQL: `docker compose up -d postgres`
+   - Copy `backend/.env.example` to `backend/.env`. Its `DATABASE_URL` matches the local Docker database (`postgresql://pspba:pspba@localhost:5432/pspba`). For another PostgreSQL server, set its connection details instead.
+   - Workspace commands load `backend/.env`, so a root `.env` alone is not sufficient.
 
 3. **Migrations** (run once)
    ```bash
@@ -100,7 +101,11 @@ docker compose -f docker-compose.prod.yml up -d
 
 ## Environment
 
-- `backend/.env`: `PORT`, `DATABASE_URL`, `JWT_SECRET`, `UPLOAD_DIR`, `LOCAL_BACKUP_DIR`. Optional cloud storage vars when added.
+- `backend/.env`: `PORT`, `DATABASE_URL`, `JWT_SECRET`, `UPLOAD_DIR`, `LOCAL_BACKUP_DIR`.
+- Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` from your Cloudinary product environment before uploading files. `CLOUDINARY_FOLDER` defaults to `pspba`. Keep credentials on the backend. For Docker Compose, set the same keys in the root `.env` or shell environment.
+- All new uploads use the shared `uploadToCloudinary` helper in `backend/src/lib/cloudinary.js`. Images, videos, and other files are supported. Gallery/news/team images use public URLs; documents and application attachments use authenticated storage with five-minute signed download links after the existing access checks. Documents retain local backups in `LOCAL_BACKUP_DIR`.
+- Bundled images in `backend/uploads` have been migrated to public Cloudinary URLs; `backend/cloudinary-upload-manifest.json` records each source file, URL, and checksum. Local copies remain available. Run `node backend/scripts/migrate-uploads-to-cloudinary.js` to resume the migration or upload additional files; completed files with matching checksums are skipped. Legacy local uploads remain supported through `UPLOAD_DIR`. Upload limits remain 50 MB for documents, 10 MB for application attachments/gallery/news, and 5 MB for team photos.
+- Cloudinary may block PDF delivery by default; enable PDF delivery in your Cloudinary security settings if needed. See the [Cloudinary upload documentation](https://cloudinary.com/documentation/node_image_and_video_upload).
 
 ## Deployment
 

@@ -5,7 +5,7 @@ import { imageUrl } from '../../lib/imageUrl';
 import { Pagination } from '../../components/Pagination';
 
 const API = '/api';
-const HERO_IMG = 'hero-team.jpg';
+const HERO_IMG = 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446649/pspba/legacy-uploads/cch7ne2sz8ubvh8lsugx.jpg';
 const PAGE_SIZE = 15;
 
 const CATEGORY_VALUES = ['', 'management', 'board', 'advisory', 'staff'];

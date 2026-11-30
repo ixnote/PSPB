@@ -5,7 +5,7 @@ import { imageUrl } from '../../lib/imageUrl';
 import { Pagination } from '../../components/Pagination';
 
 const API = '/api';
-const HERO_IMG = 'hero-galleries.jpg';
+const HERO_IMG = 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446618/pspba/legacy-uploads/muvlhgpf6tl7bzerksmn.jpg';
 const PAGE_SIZE = 15;
 
 export function GalleriesPage() {

@@ -2,15 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
-const HERO_IMAGE = '/api/website/files/hero-ourwork.jpg';
+const HERO_IMAGE = 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446641/pspba/legacy-uploads/pyonoixakw7ecda8uhxn.jpg';
 
 const PROGRAMME_KEYS = [
-  { keyTitle: 'community_dialogue_title', keyDesc: 'community_dialogue_desc', img: '/api/website/files/prog-dialogue.jpg' },
-  { keyTitle: 'early_warning_title', keyDesc: 'early_warning_desc', img: '/api/website/files/prog-earlywarning.jpg' },
-  { keyTitle: 'youth_women_title', keyDesc: 'youth_women_desc', img: '/api/website/files/prog-youth.jpg' },
-  { keyTitle: 'research_title', keyDesc: 'research_desc', img: '/api/website/files/prog-research.jpg' },
-  { keyTitle: 'policy_title', keyDesc: 'policy_desc', img: '/api/website/files/prog-advocacy.jpg' },
-  { keyTitle: 'psychosocial_title', keyDesc: 'psychosocial_desc', img: '/api/website/files/prog-psychosocial.jpg' },
+  { keyTitle: 'community_dialogue_title', keyDesc: 'community_dialogue_desc', img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446661/pspba/legacy-uploads/nxwvwxgvnob7qrovs3vw.jpg' },
+  { keyTitle: 'early_warning_title', keyDesc: 'early_warning_desc', img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446662/pspba/legacy-uploads/kwyhmahlnpflxxa03wjw.jpg' },
+  { keyTitle: 'youth_women_title', keyDesc: 'youth_women_desc', img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446689/pspba/legacy-uploads/zpjfwvrixu4q1rgpoocm.jpg' },
+  { keyTitle: 'research_title', keyDesc: 'research_desc', img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446688/pspba/legacy-uploads/grohlh37dwyoztshti1c.jpg' },
+  { keyTitle: 'policy_title', keyDesc: 'policy_desc', img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446650/pspba/legacy-uploads/zdedslx2jnu28g4eqgsw.jpg' },
+  { keyTitle: 'psychosocial_title', keyDesc: 'psychosocial_desc', img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446674/pspba/legacy-uploads/bnju6pbgpyzgai5jlsno.jpg' },
 ];
 
 const LGAS = [

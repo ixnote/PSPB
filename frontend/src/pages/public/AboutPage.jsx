@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { imageUrl } from '../../lib/imageUrl';
 
 const API = '/api';
-const HERO_IMG = 'hero-about.jpg';
-const STORY_IMG = 'about-story.jpg';
+const HERO_IMG = 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446602/pspba/legacy-uploads/d7hs60zxdjhdcekqajlg.jpg';
+const STORY_IMG = 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446554/pspba/legacy-uploads/awmvpuptii16hhwmchbi.jpg';
 
 export function AboutPage() {
   const { t } = useTranslation();

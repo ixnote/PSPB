@@ -5,7 +5,7 @@ import { imageUrl } from '../../lib/imageUrl';
 import { Pagination } from '../../components/Pagination';
 
 const API = '/api';
-const HERO_IMG = 'hero-events.jpg';
+const HERO_IMG = 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446603/pspba/legacy-uploads/i8rf6aiur1z40kgynsp6.jpg';
 const PAGE_SIZE = 15;
 
 function formatDate(dateStr) {

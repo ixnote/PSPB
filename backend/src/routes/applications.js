@@ -1,27 +1,11 @@
 import { Router } from 'express';
-import multer from 'multer';
-import { join, dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
-import { mkdir } from 'fs/promises';
+import { resolve } from 'path';
+import { createUpload, uploadToCloudinary, cloudinaryDownloadUrl } from '../lib/cloudinary.js';
 import { pool } from '../db/index.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { sendApplicationConfirmation, notifyStaffNewApplication } from '../lib/email.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const baseDir = process.env.UPLOAD_DIR || join(__dirname, '..', '..', 'uploads');
-const applicationsDir = join(baseDir, 'applications');
-
-const storage = multer.diskStorage({
-  destination: async (req, file, cb) => {
-    await mkdir(applicationsDir, { recursive: true });
-    cb(null, applicationsDir);
-  },
-  filename: (req, file, cb) => {
-    const safe = Date.now() + '-' + (file.originalname || 'file').replace(/[^a-zA-Z0-9.-]/g, '_');
-    cb(null, safe);
-  },
-});
-const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } }); // 10MB
+const upload = createUpload(10);
 
 export const applicationsRouter = Router();
 
@@ -33,6 +17,7 @@ applicationsRouter.post('/', upload.single('attachment'), async (req, res) => {
     if (!['volunteer', 'intern', 'consultant'].includes(type)) return res.status(400).json({ error: 'type must be volunteer, intern, or consultant' });
     if (type === 'intern' && !req.file) return res.status(400).json({ error: 'CV upload required for intern applications' });
 
+    const uploaded = req.file ? await uploadToCloudinary(req.file, { folder: 'applications', privateFile: true }) : null;
     const data = { ...rest };
     if (req.file) data.attachmentName = req.file.originalname;
 
@@ -40,7 +25,7 @@ applicationsRouter.post('/', upload.single('attachment'), async (req, res) => {
       `INSERT INTO applications (type, name, email, phone, data, attachment_path, status)
        VALUES ($1, $2, $3, $4, $5, $6, 'received')
        RETURNING id, type, name, email, created_at`,
-      [type, name, email, phone || null, JSON.stringify(data), req.file ? req.file.path : null]
+      [type, name, email, phone || null, JSON.stringify(data), uploaded?.secure_url || null]
     );
     const app = rows[0];
 
@@ -116,6 +101,8 @@ applicationsRouter.get('/admin/:id/download', requireAuth, requireRole('merl', '
     if (!rows.length) return res.status(404).json({ error: 'Application not found' });
     const app = rows[0];
     if (!app.attachment_path) return res.status(404).json({ error: 'No attachment for this application' });
+    const remoteUrl = cloudinaryDownloadUrl(app.attachment_path);
+    if (remoteUrl) return res.redirect(remoteUrl);
     const filePath = resolve(app.attachment_path);
     const originalName = app.data?.attachmentName || `${app.name.replace(/\s+/g, '_')}_CV`;
     res.download(filePath, originalName, (err) => {

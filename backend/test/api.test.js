@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert';
 import http from 'node:http';
 import { app } from '../src/server.js';
+import { pool } from '../src/db/index.js';
+
+// API tests must not send notification emails using local SMTP settings.
+process.env.SMTP_HOST = '';
 
 const server = http.createServer(app);
 const base = await new Promise((resolve, reject) => {
@@ -12,7 +16,10 @@ const base = await new Promise((resolve, reject) => {
   server.on('error', reject);
 });
 
-test.after(() => server.close());
+test.after(async () => {
+  await new Promise((resolve) => server.close(resolve));
+  await pool.end();
+});
 
 test('GET /api/health returns status and db', async () => {
   const res = await fetch(`${base}/api/health`);
@@ -76,23 +83,26 @@ test('POST /api/applications rejects missing required fields', async () => {
   assert.ok(body.error);
 });
 
-test('GET /api/website/galleries returns array', async () => {
+test('GET /api/website/galleries returns paginated rows', async () => {
   const res = await fetch(`${base}/api/website/galleries`);
   assert.strictEqual(res.status, 200);
   const body = await res.json();
-  assert.ok(Array.isArray(body));
+  assert.ok(Array.isArray(body.rows));
+  assert.ok(Number.isInteger(body.total));
 });
 
-test('GET /api/website/repository returns array', async () => {
+test('GET /api/website/repository returns paginated rows', async () => {
   const res = await fetch(`${base}/api/website/repository`);
   assert.strictEqual(res.status, 200);
   const body = await res.json();
-  assert.ok(Array.isArray(body));
+  assert.ok(Array.isArray(body.rows));
+  assert.ok(Number.isInteger(body.total));
 });
 
-test('GET /api/website/news returns array', async () => {
+test('GET /api/website/news returns paginated rows', async () => {
   const res = await fetch(`${base}/api/website/news`);
   assert.strictEqual(res.status, 200);
   const body = await res.json();
-  assert.ok(Array.isArray(body));
+  assert.ok(Array.isArray(body.rows));
+  assert.ok(Number.isInteger(body.total));
 });

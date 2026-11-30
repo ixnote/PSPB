@@ -25,10 +25,10 @@ export function HomePage() {
   const [liveStats, setLiveStats] = useState(null);
 
   const FOCUS_AREAS = [
-    { title: t('home.community_dialogue'), desc: t('home.community_dialogue_desc'), img: 'focus-dialogue.jpg', link: '/our-work' },
-    { title: t('home.conflict_prevention'), desc: t('home.conflict_prevention_desc'), img: 'focus-prevention.jpg', link: '/conflict-data' },
-    { title: t('home.youth_women'), desc: t('home.youth_women_desc'), img: 'focus-youth.jpg', link: '/page/unit-gender-youth' },
-    { title: t('home.research_learning'), desc: t('home.research_learning_desc'), img: 'focus-research.jpg', link: '/page/unit-research' },
+    { title: t('home.community_dialogue'), desc: t('home.community_dialogue_desc'), img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446584/pspba/legacy-uploads/rptfgi2exx5jnutoilv2.jpg', link: '/our-work' },
+    { title: t('home.conflict_prevention'), desc: t('home.conflict_prevention_desc'), img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446585/pspba/legacy-uploads/pfhff5v5vyukkppnswat.jpg', link: '/conflict-data' },
+    { title: t('home.youth_women'), desc: t('home.youth_women_desc'), img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446589/pspba/legacy-uploads/vwhnra8refg0don6jlee.jpg', link: '/page/unit-gender-youth' },
+    { title: t('home.research_learning'), desc: t('home.research_learning_desc'), img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446586/pspba/legacy-uploads/kgh6ort3ujnlyyfexixi.jpg', link: '/page/unit-research' },
   ];
 
   const IMPACT_STATS = [
@@ -39,9 +39,9 @@ export function HomePage() {
   ];
 
   const fallbackSlides = [
-    { id: 'f1', title: t('home.fallback_title_1'), excerpt: t('home.fallback_excerpt_1'), link: '/about', imagePath: 'hero-homepage-1.jpg' },
-    { id: 'f2', title: t('home.fallback_title_2'), excerpt: t('home.fallback_excerpt_2'), link: '/our-work', imagePath: 'hero-homepage-2.jpg' },
-    { id: 'f3', title: t('home.fallback_title_3'), excerpt: t('home.fallback_excerpt_3'), link: '/conflict-data', imagePath: 'hero-homepage-3.jpg' },
+    { id: 'f1', title: t('home.fallback_title_1'), excerpt: t('home.fallback_excerpt_1'), link: '/about', imagePath: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446628/pspba/legacy-uploads/a1ybhlocf9cmhnflkirs.jpg' },
+    { id: 'f2', title: t('home.fallback_title_2'), excerpt: t('home.fallback_excerpt_2'), link: '/our-work', imagePath: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446629/pspba/legacy-uploads/bgnsrxcg4yl0q8ijobvv.jpg' },
+    { id: 'f3', title: t('home.fallback_title_3'), excerpt: t('home.fallback_excerpt_3'), link: '/conflict-data', imagePath: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446630/pspba/legacy-uploads/pajnreiwrupobqvfti7k.jpg' },
   ];
 
   useEffect(() => {
@@ -225,9 +225,9 @@ export function HomePage() {
         {/* ═══ QUICK ACCESS — image-backed cards ═══ */}
         <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '3rem' }}>
           {[
-            { to: '/repository', title: t('home.documents_reports'), desc: t('home.documents_reports_desc'), img: 'card-education.jpg' },
-            { to: '/events', title: t('home.events_calendar'), desc: t('home.events_calendar_desc'), img: 'card-relief.jpg' },
-            { to: '/map', title: t('home.conflict_map_title'), desc: t('home.conflict_map_desc'), img: 'card-art.jpg' },
+            { to: '/repository', title: t('home.documents_reports'), desc: t('home.documents_reports_desc'), img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446569/pspba/legacy-uploads/fdwkuodigv4uvqusowst.jpg' },
+            { to: '/events', title: t('home.events_calendar'), desc: t('home.events_calendar_desc'), img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446570/pspba/legacy-uploads/ivobjoc1an7sulscfmne.jpg' },
+            { to: '/map', title: t('home.conflict_map_title'), desc: t('home.conflict_map_desc'), img: 'https://res.cloudinary.com/zbpigoqq/image/upload/v1795446568/pspba/legacy-uploads/c0b3oxf2n90bzzpdhczs.jpg' },
           ].map((card) => (
             <Link
               key={card.to}
@@ -350,7 +350,7 @@ export function HomePage() {
           alignItems: 'center',
           justifyContent: 'center',
         }}>
-          <img src={imageUrl('cta-background.jpg')} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+          <img src={imageUrl('https://res.cloudinary.com/zbpigoqq/image/upload/v1795446582/pspba/legacy-uploads/fza779vglgpclfvkwaam.jpg')} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
           <div style={{
             position: 'relative',
             textAlign: 'center',

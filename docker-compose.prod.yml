@@ -28,6 +28,10 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-pspba}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-pspba}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (min 32 chars)}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      CLOUDINARY_FOLDER: ${CLOUDINARY_FOLDER:-pspba}
     depends_on:
       postgres:
         condition: service_healthy

@@ -32,6 +32,10 @@ services:
       NODE_ENV: development
       DATABASE_URL: postgresql://pspba:pspba@postgres:5432/pspba
       JWT_SECRET: dev-jwt-secret-at-least-32-characters-long
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+      CLOUDINARY_FOLDER: ${CLOUDINARY_FOLDER:-pspba}
     depends_on:
       postgres:
         condition: service_healthy

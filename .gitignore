@@ -3,7 +3,7 @@ dist/
 build/
 .env
 *.local
-backend/uploads/
+# backend/uploads/
 backend/backups/
 .DS_Store
 *.log

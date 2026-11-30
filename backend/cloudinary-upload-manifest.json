@@ -1,0 +1,173 @@
+{
+  "source": "backend/uploads",
+  "files": {
+    "about-story.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446554/pspba/legacy-uploads/awmvpuptii16hhwmchbi.jpg",
+      "publicId": "pspba/legacy-uploads/awmvpuptii16hhwmchbi",
+      "resourceType": "image",
+      "bytes": 3900395,
+      "sha256": "d3df2f7879d863889e031575f2701b067ec9ca93c674fd007d5fd2c47febc3d1"
+    },
+    "card-art.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446568/pspba/legacy-uploads/c0b3oxf2n90bzzpdhczs.jpg",
+      "publicId": "pspba/legacy-uploads/c0b3oxf2n90bzzpdhczs",
+      "resourceType": "image",
+      "bytes": 4186787,
+      "sha256": "e5ecbfb7285f66d8829c3760199aa081cf17ed750ee9e269747c382cac6e35f4"
+    },
+    "card-education.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446569/pspba/legacy-uploads/fdwkuodigv4uvqusowst.jpg",
+      "publicId": "pspba/legacy-uploads/fdwkuodigv4uvqusowst",
+      "resourceType": "image",
+      "bytes": 212895,
+      "sha256": "ba6e357aa04abdece8c606c19f338c01bcb1cb8ae19c7f54e7b4cfced7c8a484"
+    },
+    "card-relief.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446570/pspba/legacy-uploads/ivobjoc1an7sulscfmne.jpg",
+      "publicId": "pspba/legacy-uploads/ivobjoc1an7sulscfmne",
+      "resourceType": "image",
+      "bytes": 171291,
+      "sha256": "07a5923832f91dc0615a954286d1bffdfac3afa35ed1628c8a693ab277398e8e"
+    },
+    "cta-background.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446582/pspba/legacy-uploads/fza779vglgpclfvkwaam.jpg",
+      "publicId": "pspba/legacy-uploads/fza779vglgpclfvkwaam",
+      "resourceType": "image",
+      "bytes": 4150591,
+      "sha256": "9f0e6a3ad99bb6b7bbbef4facaa3dfd5fefb94a621dcb0447d76f733b5655870"
+    },
+    "focus-dialogue.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446584/pspba/legacy-uploads/rptfgi2exx5jnutoilv2.jpg",
+      "publicId": "pspba/legacy-uploads/rptfgi2exx5jnutoilv2",
+      "resourceType": "image",
+      "bytes": 209315,
+      "sha256": "9b8cb90a83a1c091707d0cc8b9df5465138d14057900bdcc1e70680ce7dbd4a7"
+    },
+    "focus-prevention.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446585/pspba/legacy-uploads/pfhff5v5vyukkppnswat.jpg",
+      "publicId": "pspba/legacy-uploads/pfhff5v5vyukkppnswat",
+      "resourceType": "image",
+      "bytes": 126940,
+      "sha256": "66edb8dbf9eb49e7642038c08c6bb41326399d64e8945d900088ea0567fc3b63"
+    },
+    "focus-research.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446586/pspba/legacy-uploads/kgh6ort3ujnlyyfexixi.jpg",
+      "publicId": "pspba/legacy-uploads/kgh6ort3ujnlyyfexixi",
+      "resourceType": "image",
+      "bytes": 120847,
+      "sha256": "fe29f4b19a1c9360f08dd3325ccb3efe56f61d38a60d93115da6424208d56644"
+    },
+    "focus-youth.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446589/pspba/legacy-uploads/vwhnra8refg0don6jlee.jpg",
+      "publicId": "pspba/legacy-uploads/vwhnra8refg0don6jlee",
+      "resourceType": "image",
+      "bytes": 889806,
+      "sha256": "9784e302d6a174a14e2dd20688855e29e82cc2bc67e477e58c1faa4f87319697"
+    },
+    "hero-about.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446602/pspba/legacy-uploads/d7hs60zxdjhdcekqajlg.jpg",
+      "publicId": "pspba/legacy-uploads/d7hs60zxdjhdcekqajlg",
+      "resourceType": "image",
+      "bytes": 3875342,
+      "sha256": "eaa919261032dafbd3da3d4a1c2d7cbe8f18cebed544733a7f9c7330f79bd310"
+    },
+    "hero-events.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446603/pspba/legacy-uploads/i8rf6aiur1z40kgynsp6.jpg",
+      "publicId": "pspba/legacy-uploads/i8rf6aiur1z40kgynsp6",
+      "resourceType": "image",
+      "bytes": 199980,
+      "sha256": "67f224d0b76afc5fe7ad66a6fd3eb1f01afacfdecb84b16b90bbc650324f94a0"
+    },
+    "hero-galleries.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446618/pspba/legacy-uploads/muvlhgpf6tl7bzerksmn.jpg",
+      "publicId": "pspba/legacy-uploads/muvlhgpf6tl7bzerksmn",
+      "resourceType": "image",
+      "bytes": 4225614,
+      "sha256": "6c66145ffb5e1e86c069d306f1706096e02720524bb33e3d9ddd3dc2f5cea9c7"
+    },
+    "hero-homepage-1.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446628/pspba/legacy-uploads/a1ybhlocf9cmhnflkirs.jpg",
+      "publicId": "pspba/legacy-uploads/a1ybhlocf9cmhnflkirs",
+      "resourceType": "image",
+      "bytes": 4070571,
+      "sha256": "bca31f03ed5c5af13ca143a42c91dbe7440b08011c1009bc16f7857aec8eebff"
+    },
+    "hero-homepage-2.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446629/pspba/legacy-uploads/bgnsrxcg4yl0q8ijobvv.jpg",
+      "publicId": "pspba/legacy-uploads/bgnsrxcg4yl0q8ijobvv",
+      "resourceType": "image",
+      "bytes": 402837,
+      "sha256": "756a58937a20638845a498af42b8adf98c7d6d386300f40b761daab0c954b014"
+    },
+    "hero-homepage-3.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446630/pspba/legacy-uploads/pajnreiwrupobqvfti7k.jpg",
+      "publicId": "pspba/legacy-uploads/pajnreiwrupobqvfti7k",
+      "resourceType": "image",
+      "bytes": 211371,
+      "sha256": "df1b3b4684293314ff5c544751e8efb6491e61b4c167a3d4f7496d7c2f2e15d4"
+    },
+    "hero-news.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446640/pspba/legacy-uploads/tjeho1px6o4xylryaujl.jpg",
+      "publicId": "pspba/legacy-uploads/tjeho1px6o4xylryaujl",
+      "resourceType": "image",
+      "bytes": 3838000,
+      "sha256": "08c02177f74ca1bdf3679ff621f4c7ef30d5d1036f53af861bebe6c22372a2f2"
+    },
+    "hero-ourwork.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446641/pspba/legacy-uploads/pyonoixakw7ecda8uhxn.jpg",
+      "publicId": "pspba/legacy-uploads/pyonoixakw7ecda8uhxn",
+      "resourceType": "image",
+      "bytes": 152343,
+      "sha256": "899c3b65e3e5db86bf337c0eccb1abc94ad653de76642000b69baf2d4bad2aab"
+    },
+    "hero-team.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446649/pspba/legacy-uploads/cch7ne2sz8ubvh8lsugx.jpg",
+      "publicId": "pspba/legacy-uploads/cch7ne2sz8ubvh8lsugx",
+      "resourceType": "image",
+      "bytes": 3477188,
+      "sha256": "9769860cb8a49316dcdde0261ec6a0fb5857806a5db0c0012ad2bc95602980dd"
+    },
+    "prog-advocacy.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446650/pspba/legacy-uploads/zdedslx2jnu28g4eqgsw.jpg",
+      "publicId": "pspba/legacy-uploads/zdedslx2jnu28g4eqgsw",
+      "resourceType": "image",
+      "bytes": 156623,
+      "sha256": "dd9fc47328fc766dcea48880533b8618596a14287bdfb672211b7679e729519c"
+    },
+    "prog-dialogue.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446661/pspba/legacy-uploads/nxwvwxgvnob7qrovs3vw.jpg",
+      "publicId": "pspba/legacy-uploads/nxwvwxgvnob7qrovs3vw",
+      "resourceType": "image",
+      "bytes": 4199182,
+      "sha256": "80677fe7679847c55e595519290cf5927269f8073123462e2c6284671b2efd92"
+    },
+    "prog-earlywarning.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446662/pspba/legacy-uploads/kwyhmahlnpflxxa03wjw.jpg",
+      "publicId": "pspba/legacy-uploads/kwyhmahlnpflxxa03wjw",
+      "resourceType": "image",
+      "bytes": 153429,
+      "sha256": "4c927f77bacf07141a73b771e9874e27ec88352e328a75af3e65e7e356cde349"
+    },
+    "prog-psychosocial.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446674/pspba/legacy-uploads/bnju6pbgpyzgai5jlsno.jpg",
+      "publicId": "pspba/legacy-uploads/bnju6pbgpyzgai5jlsno",
+      "resourceType": "image",
+      "bytes": 3996479,
+      "sha256": "6c65693642509fada64be10927cf3f69bbe9ca9a0fb969e90aefc7e06f150d23"
+    },
+    "prog-research.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446688/pspba/legacy-uploads/grohlh37dwyoztshti1c.jpg",
+      "publicId": "pspba/legacy-uploads/grohlh37dwyoztshti1c",
+      "resourceType": "image",
+      "bytes": 3888571,
+      "sha256": "577df53e51cc4378de3d47ba6cc40827c672ab5a588e9c82bb516bbc66956da1"
+    },
+    "prog-youth.jpg": {
+      "url": "https://res.cloudinary.com/zbpigoqq/image/upload/v1795446689/pspba/legacy-uploads/zpjfwvrixu4q1rgpoocm.jpg",
+      "publicId": "pspba/legacy-uploads/zpjfwvrixu4q1rgpoocm",
+      "resourceType": "image",
+      "bytes": 302013,
+      "sha256": "35284c2687b5adef84dd5ef75c65024e4587ee9e7ebe5232b438a33319e5f051"
+    }
+  }
+}

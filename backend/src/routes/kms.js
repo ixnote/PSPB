@@ -1,23 +1,14 @@
 import { Router } from 'express';
-import multer from 'multer';
-import { copyFile, mkdir } from 'fs/promises';
+import { createUpload, uploadToCloudinary } from '../lib/cloudinary.js';
+import { writeFile, mkdir } from 'fs/promises';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { pool } from '../db/index.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const uploadDir = process.env.UPLOAD_DIR || join(__dirname, '..', '..', 'uploads');
 const backupDir = process.env.LOCAL_BACKUP_DIR || join(__dirname, '..', '..', 'backups');
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const safe = Date.now() + '-' + (file.originalname || 'file').replace(/[^a-zA-Z0-9.-]/g, '_');
-    cb(null, safe);
-  },
-});
-const upload = multer({ storage, limits: { fileSize: 50 * 1024 * 1024 } }); // 50MB
+const upload = createUpload(50);
 
 export const kmsRouter = Router();
 kmsRouter.use(requireAuth);
@@ -114,6 +105,7 @@ kmsRouter.post('/documents', requireRole('merl', 'strategic_communications', 'ic
       const { rows } = await pool.query('SELECT id FROM document_types WHERE name = $1', [document_type]);
       if (rows.length) documentTypeId = rows[0].id;
     }
+    const uploaded = await uploadToCloudinary(req.file, { folder: 'documents', privateFile: true });
     const { rows } = await pool.query(
       `INSERT INTO documents (title, file_name, file_path, file_size, mime_type, project, thematic_area, document_type_id, uploaded_by, metadata)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
@@ -121,7 +113,7 @@ kmsRouter.post('/documents', requireRole('merl', 'strategic_communications', 'ic
       [
         title || req.file.originalname,
         req.file.originalname,
-        req.file.path,
+        uploaded.secure_url,
         req.file.size,
         req.file.mimetype,
         project || null,
@@ -135,13 +127,13 @@ kmsRouter.post('/documents', requireRole('merl', 'strategic_communications', 'ic
     // Local backup (FR-1.1.1)
     const backupPath = join(backupDir, `doc-${doc.id}-v1`);
     await mkdir(backupDir, { recursive: true });
-    await copyFile(req.file.path, backupPath);
+    await writeFile(backupPath, req.file.buffer);
     // Initial version
     await pool.query(
       'INSERT INTO document_versions (document_id, version_number, file_path, uploaded_by) VALUES ($1, 1, $2, $3)',
-      [doc.id, req.file.path, req.user.sub]
+      [doc.id, uploaded.secure_url, req.user.sub]
     );
-    res.status(201).json({ ...doc, message: 'Upload successful. Local backup created.' });
+    res.status(201).json({ ...doc, message: 'Upload successful. File stored in Cloudinary and local backup created.' });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

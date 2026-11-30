@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import multer from 'multer';
+import { createUpload, uploadToCloudinary, cloudinaryDownloadUrl } from '../lib/cloudinary.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { pool } from '../db/index.js';
@@ -13,24 +13,8 @@ export const websiteRouter = Router();
 
 const slugify = (s) => (s || '').toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 
-const galleryStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const safe = Date.now() + '-' + (file.originalname || 'image').replace(/[^a-zA-Z0-9.-]/g, '_');
-    cb(null, safe);
-  },
-});
-const galleryUpload = multer({ storage: galleryStorage, limits: { fileSize: 10 * 1024 * 1024 } }); // 10MB
-
-// News post featured image upload
-const newsStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const safe = Date.now() + '-news-' + (file.originalname || 'image').replace(/[^a-zA-Z0-9.-]/g, '_');
-    cb(null, safe);
-  },
-});
-const newsUpload = multer({ storage: newsStorage, limits: { fileSize: 10 * 1024 * 1024 } }); // 10MB
+const galleryUpload = createUpload(10);
+const newsUpload = createUpload(10);
 
 // ——— Public: serve uploaded files (gallery images, etc.) ———
 websiteRouter.get('/files/:filename', (req, res) => {
@@ -350,6 +334,8 @@ websiteRouter.get('/repository/:id/download', async (req, res) => {
     );
     if (!rows.length) return res.status(404).json({ error: 'Not found' });
     const doc = rows[0];
+    const remoteUrl = cloudinaryDownloadUrl(doc.file_path);
+    if (remoteUrl) return res.redirect(remoteUrl);
     const rawPath = doc.file_path;
     const filePath = path.isAbsolute(rawPath) ? path.resolve(rawPath) : path.resolve(path.join(uploadDir, rawPath));
     const uploadResolved = path.resolve(uploadDir);
@@ -511,7 +497,7 @@ websiteRouter.post('/admin/news', requireRole('merl', 'strategic_communications'
   try {
     const { title, excerpt, body, status } = req.body;
     const slug = slugify(title) || `post-${Date.now()}`;
-    const featured_image_path = req.file ? req.file.filename : null;
+    const featured_image_path = req.file ? (await uploadToCloudinary(req.file, { folder: 'news' })).secure_url : null;
     const { rows } = await pool.query(
       'INSERT INTO news_posts (title, slug, excerpt, body, status, featured_image_path, created_by) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *',
       [title || 'Untitled', slug, excerpt || null, body || null, status || 'draft', featured_image_path, req.user.sub]
@@ -534,7 +520,7 @@ websiteRouter.patch('/admin/news/:id', requireRole('merl', 'strategic_communicat
     if (excerpt !== undefined) { updates.push(`excerpt = $${n}`); params.push(excerpt); n++; }
     if (body !== undefined) { updates.push(`body = $${n}`); params.push(body); n++; }
     if (status !== undefined) { updates.push(`status = $${n}`); params.push(status); n++; }
-    if (req.file) { updates.push(`featured_image_path = $${n}`); params.push(req.file.filename); n++; }
+    if (req.file) { updates.push(`featured_image_path = $${n}`); params.push((await uploadToCloudinary(req.file, { folder: 'news' })).secure_url); n++; }
     if (status === 'published') { updates.push(`published_at = COALESCE(published_at, NOW())`); }
     if (!updates.length) return res.status(400).json({ error: 'No fields to update' });
     updates.push(`updated_at = NOW()`);
@@ -718,14 +704,15 @@ websiteRouter.post('/admin/galleries/:id/items', requireRole('merl', 'strategic_
   try {
     const { id } = req.params;
     if (!req.file) return res.status(400).json({ error: 'Image file required' });
+    const uploaded = await uploadToCloudinary(req.file, { folder: 'galleries' });
     const { rows } = await pool.query(
       'INSERT INTO gallery_items (gallery_id, file_path, caption, sort_order) VALUES ($1, $2, $3, COALESCE((SELECT MAX(sort_order) + 1 FROM gallery_items WHERE gallery_id = $1), 0)) RETURNING *',
-      [id, req.file.filename, req.body.caption || null]
+      [id, uploaded.secure_url, req.body.caption || null]
     );
     // Auto-set cover image if the gallery doesn't have one yet
     await pool.query(
       'UPDATE galleries SET cover_image_path = $1 WHERE id = $2 AND cover_image_path IS NULL',
-      [req.file.filename, id]
+      [uploaded.secure_url, id]
     );
     res.status(201).json(rows[0]);
   } catch (e) {
@@ -850,7 +837,7 @@ websiteRouter.patch('/admin/document-requests/:id', requireAuth, requireRole('me
       const doc = await pool.query('SELECT title, file_path, file_name FROM documents WHERE id = $1', [request.document_id]);
       if (doc.rows.length) {
         const { title, file_path, file_name } = doc.rows[0];
-        const resolvedPath = path.isAbsolute(file_path) ? path.resolve(file_path) : path.resolve(path.join(uploadDir, file_path));
+        const resolvedPath = cloudinaryDownloadUrl(file_path) || (path.isAbsolute(file_path) ? path.resolve(file_path) : path.resolve(path.join(uploadDir, file_path)));
         sendDocumentToRequester({
           to: request.email,
           requesterName: request.name,
@@ -933,14 +920,7 @@ websiteRouter.patch('/admin/approvals/:id', requireRole('admin'), async (req, re
 // TEAM MEMBERS
 // ===========================
 
-const teamStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
-  filename: (req, file, cb) => {
-    const safe = Date.now() + '-team-' + (file.originalname || 'photo').replace(/[^a-zA-Z0-9.-]/g, '_');
-    cb(null, safe);
-  },
-});
-const teamUpload = multer({ storage: teamStorage, limits: { fileSize: 5 * 1024 * 1024 } }); // 5MB
+const teamUpload = createUpload(5);
 
 // Public: list active team members
 websiteRouter.get('/team', async (req, res) => {
@@ -982,7 +962,7 @@ websiteRouter.post('/team', requireAuth, requireRole('admin'), teamUpload.single
   try {
     const { full_name, title, department, category, bio, email, phone, sort_order, is_active } = req.body;
     if (!full_name) return res.status(400).json({ error: 'Full name is required' });
-    const photo_path = req.file ? req.file.filename : null;
+    const photo_path = req.file ? (await uploadToCloudinary(req.file, { folder: 'team' })).secure_url : null;
     const { rows } = await pool.query(
       `INSERT INTO team_members (full_name, title, department, category, bio, photo_path, email, phone, sort_order, is_active)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
@@ -1002,7 +982,7 @@ websiteRouter.patch('/team/:id', requireAuth, requireRole('admin'), teamUpload.s
     const { full_name, title, department, category, bio, email, phone, sort_order, is_active } = req.body;
     const existing = await pool.query('SELECT * FROM team_members WHERE id = $1', [id]);
     if (!existing.rows.length) return res.status(404).json({ error: 'Not found' });
-    const photo_path = req.file ? req.file.filename : existing.rows[0].photo_path;
+    const photo_path = req.file ? (await uploadToCloudinary(req.file, { folder: 'team' })).secure_url : existing.rows[0].photo_path;
     const { rows } = await pool.query(
       `UPDATE team_members SET full_name=$1, title=$2, department=$3, category=$4, bio=$5,
        photo_path=$6, email=$7, phone=$8, sort_order=$9, is_active=$10, updated_at=NOW()
