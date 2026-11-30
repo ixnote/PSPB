@@ -1,6 +1,6 @@
 # Deploy PSPBA on Ubuntu with NGINX
 
-This guide deploys this repository on a single Ubuntu 24.04 LTS server without Docker. NGINX serves the React build and forwards `/api/` requests to the Express API. PostgreSQL runs on the same server, and systemd starts the API after reboots and restarts it after failures.
+This guide deploys this repository on an Ubuntu 24.04 LTS server without Docker, using an external Supabase PostgreSQL database. NGINX serves the React build and forwards `/api/` requests to the Express API. systemd starts the API after reboots and restarts it after failures.
 
 The backend runs JavaScript directly; it does not need a compilation step. Only the frontend needs building. Run commands in order, using Bash on the Ubuntu server unless a step says otherwise.
 
@@ -12,6 +12,7 @@ You need:
 - A domain you control and access to its DNS records.
 - Access to this Git repository, including your latest local changes committed and pushed.
 - Cloudinary credentials for file uploads.
+- A dedicated Supabase project, its PostgreSQL connection URL and database password, and its database CA certificate.
 
 The examples use `example.com`, SSH user `ubuntu`, and application directory `/var/www/pspba`. Replace `example.com`, `YOUR_SERVER_IP`, and `YOUR_REPOSITORY_URL` with your values throughout the guide.
 
@@ -28,7 +29,7 @@ ssh ubuntu@YOUR_SERVER_IP
 ```bash
 sudo apt update
 sudo apt upgrade -y
-sudo apt install -y nginx postgresql postgresql-contrib postgresql-client git curl ca-certificates build-essential ufw snapd cron
+sudo apt install -y nginx git curl ca-certificates build-essential ufw snapd
 ```
 
 Install Node.js 22 through the NodeSource package repository. It is a supported LTS line as of November 2026, with support ending April 30, 2027; plan an upgrade before then. See the [Node.js release schedule](https://github.com/nodejs/Release) and [NodeSource installation documentation](https://github.com/nodesource/distributions).
@@ -41,7 +42,7 @@ sudo apt install -y nodejs
 node --version
 npm --version
 command -v node
-sudo systemctl enable --now postgresql nginx
+sudo systemctl enable --now nginx
 ```
 
 Expect Node `v22.x` at `/usr/bin/node`. The systemd service below uses that path. If a system upgrade requires a reboot, reboot and reconnect before continuing.
@@ -59,7 +60,7 @@ sudo ufw enable
 sudo ufw status
 ```
 
-In your hosting provider's firewall, also allow TCP ports 80 and 443 publicly and your SSH port from your administration IP. Do not open ports 4000 or 5432. The current API listens on all interfaces, so the firewall is needed to prevent direct public access to it.
+In your hosting provider's firewall, also allow TCP ports 80 and 443 publicly and your SSH port from your administration IP. Do not open inbound ports 4000 or 5432. Allow outbound database connections to your Supabase endpoint on port 5432, along with DNS and HTTPS. If Supabase network restrictions are enabled, allow the Ubuntu server's outbound public IP. The current API listens on all interfaces, so the firewall is needed to prevent direct public access to it.
 
 ## 4. Create the application user and download the code
 
@@ -75,38 +76,41 @@ For a private repository, give the `pspba` user a read-only deploy key or anothe
 
 Install from the repository root: this project uses npm workspaces and the root `package-lock.json`. Keep development dependencies available during installation because Vite is required to build the frontend.
 
-## 5. Create the PostgreSQL database
+## 5. Get the Supabase PostgreSQL connection URL
 
-Generate a database password and save it in a password manager:
+Open your Supabase project and select **Connect**. Copy the PostgreSQL URI and replace its password placeholder with your database password. Use a dedicated project because this application's migrations create tables in `public`.
 
-```bash
-openssl rand -hex 32
-sudo -u postgres psql
-```
+Choose a connection method based on the Ubuntu server's network:
 
-At the PostgreSQL prompt, run:
+| Method | Use when | URL shape before adding TLS options |
+| --- | --- | --- |
+| Direct connection | The server has working outbound IPv6, or the project has the IPv4 add-on | `postgresql://postgres:ENCODED_PASSWORD@db.PROJECT_REF.supabase.co:5432/postgres` |
+| Session pooler | The server needs IPv4 without the add-on | `postgresql://postgres.PROJECT_REF:ENCODED_PASSWORD@YOUR_SESSION_POOLER_HOST:5432/postgres` |
 
-```sql
-CREATE ROLE pspba LOGIN;
-\password pspba
-CREATE DATABASE pspba OWNER pspba;
-\q
-```
+Copy the exact host and username from your dashboard. Use direct or session mode throughout this guide, including migrations; avoid the transaction pooler on port 6543 for this workflow. See [Supabase connection methods](https://supabase.com/docs/guides/database/connecting-to-postgres).
 
-Enter your generated password at the hidden password prompts. Using hexadecimal avoids URL encoding issues when placing the password in `DATABASE_URL`.
+Percent-encode reserved characters in the password component, such as `@`, `:`, `/`, `#`, `%`, and `?`. This must be a database connection URI, not the project's HTTPS API URL or an API key. The backend already uses `pg` with `DATABASE_URL`; no Supabase JavaScript client is needed.
 
-Verify that PostgreSQL is only reachable locally:
+Download the database CA certificate from your project's database SSL settings. Transfer it to the Ubuntu server, for example from your computer:
 
 ```bash
-sudo ss -ltnp | grep ':5432'
+scp /path/to/downloaded-supabase-ca.crt ubuntu@YOUR_SERVER_IP:/tmp/pspba-supabase-ca.crt
 ```
 
-Expect loopback addresses such as `127.0.0.1` and `::1`. If it listens on a public address, set `listen_addresses = 'localhost'` in the active PostgreSQL configuration and restart PostgreSQL before proceeding. Find that configuration with `sudo -u postgres psql -tAc 'SHOW config_file;'`.
-
-## 6. Configure the backend environment and storage
+Then install it on the server:
 
 ```bash
-sudo install -d -o pspba -g pspba -m 700 /var/lib/pspba/uploads /var/lib/pspba/document-backups
+sudo install -d -o root -g root -m 755 /etc/pspba
+sudo install -o root -g root -m 644 /tmp/pspba-supabase-ca.crt /etc/pspba/supabase-ca.crt
+```
+
+The connection examples below use `sslmode=verify-full` with this CA to verify the database server's certificate and hostname. Follow the [Supabase TLS connection instructions](https://supabase.com/docs/guides/database/psql). Do not disable certificate verification to resolve a connection error.
+
+Before running migrations, disable the Supabase Data API in this dedicated project's Data API settings. This application enforces permissions in Express, and its SQL migrations do not install Supabase RLS policies. Exposing its `public` tables through a second API could expose private data. Disabling the Data API leaves direct PostgreSQL connections available; see [Supabase Data API security](https://supabase.com/docs/guides/api/securing-your-api). This app continues to use its existing login system and Cloudinary uploads.
+
+## 6. Configure the external database and Cloudinary
+
+```bash
 sudo install -o pspba -g pspba -m 600 /var/www/pspba/backend/.env.example /var/www/pspba/backend/.env
 openssl rand -hex 48
 sudo nano /var/www/pspba/backend/.env
@@ -117,22 +121,41 @@ Use the last generated value for `JWT_SECRET`, and set:
 ```dotenv
 NODE_ENV=production
 PORT=4000
-DATABASE_URL=postgresql://pspba:YOUR_DATABASE_PASSWORD@127.0.0.1:5432/pspba
+DATABASE_URL='postgresql://postgres.PROJECT_REF:ENCODED_PASSWORD@YOUR_SESSION_POOLER_HOST:5432/postgres?sslmode=verify-full&sslrootcert=/etc/pspba/supabase-ca.crt'
 JWT_SECRET=YOUR_GENERATED_JWT_SECRET
 CORS_ORIGIN=https://example.com
-UPLOAD_DIR=/var/lib/pspba/uploads
-LOCAL_BACKUP_DIR=/var/lib/pspba/document-backups
 CLOUDINARY_CLOUD_NAME=YOUR_CLOUDINARY_CLOUD_NAME
 CLOUDINARY_API_KEY=YOUR_CLOUDINARY_API_KEY
 CLOUDINARY_API_SECRET=YOUR_CLOUDINARY_API_SECRET
 CLOUDINARY_FOLDER=pspba
 ```
 
-Replace every placeholder. For the backup script in step 12, keep this file compatible with both dotenv and Bash: use literal `KEY=value` assignments, single-quote values containing spaces or shell characters, and avoid shell expressions or variable references. Keep secrets out of Git and out of frontend files.
+Replace every placeholder with the values from your external database provider and Cloudinary account. Keep secrets out of Git and out of frontend files.
 
-The backend reads `backend/.env` when started from the backend directory; a root `.env` alone is insufficient. Cloudinary credentials are required for all new uploads, including images, documents, and application attachments. Documents also retain local backup copies. Configure the optional SMTP variables from `backend/.env.example` if you need application emails.
+The example uses the session pooler. If using a direct connection, substitute its host and username from step 5 while retaining the TLS parameters. If your copied URL already contains query parameters, merge these options using `&` rather than adding a second `?`, and remove conflicting SSL options. Keep the entire URL single-quoted because it contains `&`.
 
-If you are migrating an existing installation, restore its database and copy its legacy uploads and document backups into these directories, preserving ownership by `pspba`. Do not serve these private storage directories directly through NGINX; existing API routes enforce file access permissions. Remote Cloudinary assets need their own backup strategy.
+Test the external database connection through the same Node.js pool used by the API:
+
+```bash
+cd /var/www/pspba/backend
+sudo -u pspba /usr/bin/node --input-type=module <<'NODE'
+import 'dotenv/config';
+import { pool } from './src/db/index.js';
+try {
+  await pool.query('SELECT 1');
+  console.log('External PostgreSQL connection successful.');
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 1;
+} finally {
+  await pool.end();
+}
+NODE
+```
+
+The backend reads `backend/.env` when started from the backend directory; a root `.env` alone is insufficient. Configure the optional SMTP variables from `backend/.env.example` if you need application emails.
+
+All new uploads go through the backend to Cloudinary. Images use public Cloudinary URLs; protected documents and application attachments use authenticated Cloudinary storage and signed download links after the API's access checks. Keep Cloudinary credentials on the backend. NGINX only serves the frontend build and proxies API requests; no upload directory or file-serving alias needs to be configured.
 
 ## 7. Apply database migrations
 
@@ -207,7 +230,7 @@ sudo tee /etc/systemd/system/pspba-api.service > /dev/null <<'EOF'
 [Unit]
 Description=PSPBA Express API
 Wants=network-online.target
-After=network-online.target postgresql.service
+After=network-online.target
 
 [Service]
 Type=simple
@@ -223,8 +246,7 @@ UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectHome=true
-ProtectSystem=strict
-ReadWritePaths=/var/lib/pspba
+ProtectSystem=full
 
 [Install]
 WantedBy=multi-user.target
@@ -336,52 +358,20 @@ Confirm that HTTP redirects to HTTPS, the health JSON reports `db: "ok"`, and di
 
 The repository's `npm run health-check` script uses Node's HTTP client and cannot directly check an HTTPS URL; use `curl` for the public HTTPS checks above.
 
-## 12. Set up daily backups
+## 12. Configure backups with your providers
 
-Back up PostgreSQL and `/var/lib/pspba`, which contains legacy uploads and local document copies. The following standalone script stops on pipeline failures and keeps 30 days of local backups. It does not use the repository's backup helper.
+Use your external database provider's backup and recovery features. For Supabase, review the project's available backup retention and recovery options in the [Supabase backup documentation](https://supabase.com/docs/guides/platform/backups). Confirm that a recoverable backup exists before running production migrations, and test recovery into a separate project.
 
-```bash
-sudo install -d -o pspba -g pspba -m 700 /var/backups/pspba
-sudo tee /usr/local/sbin/pspba-backup > /dev/null <<'EOF'
-#!/bin/bash
-set -euo pipefail
-umask 077
-set -a
-source /var/www/pspba/backend/.env
-set +a
-stamp=$(date -u +%Y%m%dT%H%M%SZ)
-destination=/var/backups/pspba
-pg_dump "$DATABASE_URL" | gzip > "$destination/database-$stamp.sql.gz.partial"
-gzip -t "$destination/database-$stamp.sql.gz.partial"
-mv "$destination/database-$stamp.sql.gz.partial" "$destination/database-$stamp.sql.gz"
-tar -czf "$destination/files-$stamp.tar.gz.partial" -C /var/lib pspba
-mv "$destination/files-$stamp.tar.gz.partial" "$destination/files-$stamp.tar.gz"
-find "$destination" -type f \( -name 'database-*.sql.gz' -o -name 'files-*.tar.gz' \) -mtime +30 -delete
-EOF
-sudo chmod 755 /usr/local/sbin/pspba-backup
-sudo -u pspba /usr/local/sbin/pspba-backup
-sudo tee /etc/cron.d/pspba-backup > /dev/null <<'EOF'
-SHELL=/bin/bash
-PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-0 2 * * * pspba /usr/local/sbin/pspba-backup
-EOF
-sudo chmod 644 /etc/cron.d/pspba-backup
-sudo systemctl enable --now cron
-```
+Manage uploaded asset backups through your Cloudinary account and confirm how you would recover deleted or changed assets. Database backups preserve asset references; they do not contain the Cloudinary files themselves.
 
-The job runs at 02:00 in the server's timezone; check `timedatectl`, and use `sudo timedatectl set-timezone Africa/Lagos` if you want Nigerian local time.
-
-Monitor job failures through cron mail or your monitoring system, and copy completed backups to encrypted off-server storage. Keep a separate secure copy of `backend/.env` and the NGINX/systemd configurations. Cloudinary files are remote and are not included in these archives. Database and filesystem snapshots are sequential; schedule during quiet periods or pause writes when a strictly consistent snapshot is required.
-
-Test restores regularly into a separate database and temporary directory. The database archive is gzipped plain SQL: restore with `gunzip -c BACKUP.sql.gz | psql YOUR_TEST_DATABASE_URL`, using Bash `set -o pipefail` to catch failures. Do not point a restore test at the live database.
+Keep a secure copy of `backend/.env` and the NGINX/systemd configurations. This deployment requires no local PostgreSQL installation, local database backup cron job, or manually provisioned upload storage.
 
 ## 13. Deploy future updates
 
-Use a short maintenance window: this procedure restarts the API and replaces the frontend build. Back up first and record the current commit so you can identify the previous release.
+Use a short maintenance window: this procedure restarts the API and replaces the frontend build. Confirm a recent backup with your external database provider first, and record the current commit so you can identify the previous release.
 
 ```bash
 cd /var/www/pspba
-sudo -u pspba /usr/local/sbin/pspba-backup
 sudo -u pspba git rev-parse HEAD
 sudo -u pspba git pull --ff-only
 sudo -u pspba npm ci
@@ -413,13 +403,15 @@ For rollback, use a separate checkout of the recorded commit and rebuild with it
 | Symptom | What to check |
 | --- | --- |
 | NGINX returns 502 | `sudo systemctl status pspba-api`; `sudo journalctl -u pspba-api -n 100 --no-pager`; local API health check. |
-| Health reports `db: "error"` | PostgreSQL service, database password, `DATABASE_URL`, and local connection access. HTTP 200 alone is insufficient. |
+| Health reports `db: "error"` | Supabase project availability, encoded database password, `DATABASE_URL`, outbound port 5432, and Supabase network restrictions. HTTP 200 alone is insufficient. |
+| Database connection fails with IPv6/network errors | Use the session pooler if the Ubuntu server cannot reach the direct endpoint over IPv6. Copy its exact host and username. |
+| Database TLS verification fails | Check the database CA certificate, its readable path, hostname, and `sslmode=verify-full`; keep certificate verification enabled. |
+| Too many database connections | The backend pool allows up to 20 connections per process. Check Supabase limits and other clients before scaling API processes. |
 | Frontend returns 403 | Confirm `/var/www/pspba-public/index.html` exists and NGINX can traverse directories and read files. |
 | Refreshing `/admin/login` returns 404 | Confirm the active server block has `try_files $uri $uri/ /index.html`. |
 | API requests return HTML | Check that `/api/` is proxied in the active NGINX configuration and `proxy_pass` has no trailing slash. |
 | Upload returns 413 | Confirm `client_max_body_size 60m` is active and reload NGINX. Application limits still apply. |
-| Upload fails with another error | Check Cloudinary credentials, outbound HTTPS connectivity, API logs, and storage permissions. PDFs may require enabling Cloudinary PDF delivery. |
-| API cannot write local backups | Check ownership of `/var/lib/pspba` and ensure paths match the service's `ReadWritePaths`. |
+| Upload fails with another error | Check Cloudinary credentials, outbound HTTPS connectivity, and API logs. PDFs may require enabling Cloudinary PDF delivery. |
 | Certificate issuance or renewal fails | Verify A/AAAA records, port 80 access, NGINX configuration, and the Certbot renewal dry run. |
 | Changes do not appear | Rebuild the frontend and copy `frontend/dist/.` into `/var/www/pspba-public/`; restart the API for backend changes. |
 
