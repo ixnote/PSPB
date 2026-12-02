@@ -1,6 +1,6 @@
 # Deployment
 
-Production checklist and options for PSPBA KMS & Website.
+Production checklist and options for PSPBA KMS & Website. For Ubuntu with NGINX, an external PostgreSQL URL, and Cloudinary uploads, follow [the step-by-step guide](UBUNTU-NGINX-DEPLOYMENT.md).
 
 ## Production checklist
 
@@ -12,14 +12,14 @@ Production checklist and options for PSPBA KMS & Website.
 - **PORT** — API port (default 4000).
 - **CLOUDINARY_CLOUD_NAME**, **CLOUDINARY_API_KEY**, **CLOUDINARY_API_SECRET** — Required for new uploads. Use server-side credentials from your Cloudinary product environment.
 - **CLOUDINARY_FOLDER** — Upload folder prefix (default `pspba`). Docker Compose reads these Cloudinary keys from the root `.env` or shell environment.
-- **UPLOAD_DIR**, **LOCAL_BACKUP_DIR** — Paths for legacy local uploads and document backups (optional; defaults under backend).
+- New uploads use Cloudinary; no local upload or backup directory is required. **UPLOAD_DIR** is optional only when serving existing legacy files. **LOCAL_BACKUP_DIR** is no longer used by the API.
 - **OLD_DOMAIN**, **NEW_DOMAIN** — For 301 redirect from plateaupeacebuilding.org to pspba.org (optional).
 - **SMTP_HOST**, **SMTP_PORT**, **SMTP_SECURE**, **SMTP_USER**, **SMTP_PASS**, **SMTP_FROM** — For application confirmation emails (optional; when not set, emails are skipped).
 - **STAFF_NOTIFICATION_EMAIL** — Email address to notify when new applications are submitted (optional).
 
 ### One-time setup
 
-1. Create PostgreSQL database and run migrations:
+1. Configure `DATABASE_URL` for your external PostgreSQL database and run migrations:
    ```bash
    npm run db:migrate
    ```

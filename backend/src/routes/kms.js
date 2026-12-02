@@ -1,13 +1,8 @@
 import { Router } from 'express';
 import { createUpload, uploadToCloudinary } from '../lib/cloudinary.js';
-import { writeFile, mkdir } from 'fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import { pool } from '../db/index.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const backupDir = process.env.LOCAL_BACKUP_DIR || join(__dirname, '..', '..', 'backups');
 const upload = createUpload(50);
 
 export const kmsRouter = Router();
@@ -95,7 +90,7 @@ kmsRouter.get('/documents/:id', async (req, res) => {
   }
 });
 
-// Upload document (Story 1.1: cloud storage + local backup; categorization FR-1.1.2)
+// Upload document to Cloudinary (categorization FR-1.1.2)
 kmsRouter.post('/documents', requireRole('merl', 'strategic_communications', 'ict', 'programme', 'admin'), upload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
@@ -124,16 +119,12 @@ kmsRouter.post('/documents', requireRole('merl', 'strategic_communications', 'ic
       ]
     );
     const doc = rows[0];
-    // Local backup (FR-1.1.1)
-    const backupPath = join(backupDir, `doc-${doc.id}-v1`);
-    await mkdir(backupDir, { recursive: true });
-    await writeFile(backupPath, req.file.buffer);
     // Initial version
     await pool.query(
       'INSERT INTO document_versions (document_id, version_number, file_path, uploaded_by) VALUES ($1, 1, $2, $3)',
       [doc.id, uploaded.secure_url, req.user.sub]
     );
-    res.status(201).json({ ...doc, message: 'Upload successful. File stored in Cloudinary and local backup created.' });
+    res.status(201).json({ ...doc, message: 'Upload successful. File stored in Cloudinary.' });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

@@ -400,6 +400,22 @@ For rollback, use a separate checkout of the recorded commit and rebuild with it
 
 ## 14. Troubleshooting
 
+### API exits while creating `./backups`
+
+Older backend code created local upload and backup directories at startup and wrote a local copy of each document. The Cloudinary deployment no longer needs these writes. Deploy the updated `backend/src/server.js` and `backend/src/routes/kms.js` together; changing the guide or environment file alone does not update the running backend.
+
+Remove `LOCAL_BACKUP_DIR` from the server's `backend/.env`. Remove `UPLOAD_DIR` too unless you still serve legacy local files. After deploying the updated backend code, restart the service:
+
+```bash
+sudo systemctl reset-failed pspba-api
+sudo systemctl restart pspba-api
+sudo systemctl status pspba-api --no-pager
+sudo journalctl -u pspba-api -n 50 --no-pager
+curl -fsS http://127.0.0.1:4000/api/health
+```
+
+Expect the service to remain active and the health response to report `db: "ok"`. Existing backup files are left untouched. Cloudinary document uploads still record their initial version in PostgreSQL, without writing a local backup copy.
+
 | Symptom | What to check |
 | --- | --- |
 | NGINX returns 502 | `sudo systemctl status pspba-api`; `sudo journalctl -u pspba-api -n 100 --no-pager`; local API health check. |

@@ -75,7 +75,7 @@ GitHub Actions workflow (`.github/workflows/ci.yml`) runs on push/PR to `main` o
 
 ## Implementation status
 
-- **Epic 1 (KMS):** Document upload with local backup, metadata/versioning, department dashboards, RBAC, search/facets, analytics.
+- **Epic 1 (KMS):** Document upload to Cloudinary, metadata/versioning, department dashboards, RBAC, search/facets, analytics.
 - **Epic 2 (Conflict data):** Incidents, peacebuilding actors, map (17 LGAs), trend analysis; public map.
 - **Epic 3 (Website):** Content pages, news, events, contact form, newsletter, public repository, publish-from-KMS, 301 redirect.
 - **Epic 4 (Applications):** Volunteer, intern, consultant forms; admin Applications list; confirmation message (email out of scope).
@@ -101,9 +101,9 @@ docker compose -f docker-compose.prod.yml up -d
 
 ## Environment
 
-- `backend/.env`: `PORT`, `DATABASE_URL`, `JWT_SECRET`, `UPLOAD_DIR`, `LOCAL_BACKUP_DIR`.
+- `backend/.env`: `PORT`, `DATABASE_URL`, `JWT_SECRET`, and the Cloudinary credentials below. No local upload or backup directory is required for new uploads.
 - Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` from your Cloudinary product environment before uploading files. `CLOUDINARY_FOLDER` defaults to `pspba`. Keep credentials on the backend. For Docker Compose, set the same keys in the root `.env` or shell environment.
-- All new uploads use the shared `uploadToCloudinary` helper in `backend/src/lib/cloudinary.js`. Images, videos, and other files are supported. Gallery/news/team images use public URLs; documents and application attachments use authenticated storage with five-minute signed download links after the existing access checks. Documents retain local backups in `LOCAL_BACKUP_DIR`.
+- All new uploads use the shared `uploadToCloudinary` helper in `backend/src/lib/cloudinary.js`. Images, videos, and other files are supported. Gallery/news/team images use public URLs; documents and application attachments use authenticated storage with five-minute signed download links after the existing access checks. Document uploads do not write local backup copies.
 - Bundled images in `backend/uploads` have been migrated to public Cloudinary URLs; `backend/cloudinary-upload-manifest.json` records each source file, URL, and checksum. Local copies remain available. Run `node backend/scripts/migrate-uploads-to-cloudinary.js` to resume the migration or upload additional files; completed files with matching checksums are skipped. Legacy local uploads remain supported through `UPLOAD_DIR`. Upload limits remain 50 MB for documents, 10 MB for application attachments/gallery/news, and 5 MB for team photos.
 - Cloudinary may block PDF delivery by default; enable PDF delivery in your Cloudinary security settings if needed. See the [Cloudinary upload documentation](https://cloudinary.com/documentation/node_image_and_video_upload).
 

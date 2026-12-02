@@ -1,9 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Writable } from 'node:stream';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import { v2 as cloudinary } from 'cloudinary';
@@ -11,8 +8,8 @@ import { createUpload, uploadToCloudinary, cloudinaryDownloadUrl } from '../src/
 import { pool } from '../src/db/index.js';
 
 process.env.JWT_SECRET = 'cloudinary-tests-only';
-const backupDir = await mkdtemp(join(tmpdir(), 'pspba-upload-test-'));
-process.env.LOCAL_BACKUP_DIR = backupDir;
+// A regular file cannot contain a backup directory. Uploads must still succeed.
+process.env.LOCAL_BACKUP_DIR = new URL('./cloudinary.test.js/backups', import.meta.url).pathname;
 const { websiteRouter } = await import('../src/routes/website.js');
 const { applicationsRouter } = await import('../src/routes/applications.js');
 const { kmsRouter } = await import('../src/routes/kms.js');
@@ -38,7 +35,6 @@ test.beforeEach(() => {
 test.after(async () => {
   await new Promise((resolve) => server.close(resolve));
   await pool.end();
-  await rm(backupDir, { recursive: true, force: true });
 });
 
 function mockUpload(t, failure = false) {
@@ -104,7 +100,7 @@ test('private downloads use expiring signed URLs while local/public paths remain
   assert.ok(Number(url.searchParams.get('expires_at')) <= Date.now() / 1000 + 300);
 });
 
-test('all upload endpoints persist Cloudinary URLs, including document versions and backups', async (t) => {
+test('all upload endpoints persist Cloudinary URLs and versions without local backup storage', async (t) => {
   const calls = mockUpload(t);
   const queries = [];
   t.mock.method(pool, 'query', async (sql, params) => {
@@ -132,7 +128,6 @@ test('all upload endpoints persist Cloudinary URLs, including document versions 
   }
   assert.equal(calls.length, 7);
   assert.ok(queries.some((q) => q.sql.includes('INSERT INTO document_versions') && q.params.includes(privateUrl)));
-  assert.deepEqual(await readFile(join(backupDir, 'doc-test-id-v1')), bytes);
 });
 
 test('download routes enforce access before redirecting to signed Cloudinary links', async (t) => {

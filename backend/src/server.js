@@ -2,9 +2,6 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import crypto from 'crypto';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { mkdir } from 'fs/promises';
 
 import { pool } from './db/index.js';
 import { kmsRouter } from './routes/kms.js';
@@ -13,7 +10,6 @@ import { conflictRouter } from './routes/conflict.js';
 import { websiteRouter } from './routes/website.js';
 import { applicationsRouter } from './routes/applications.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 4000;
 
 // Env validation (production)
@@ -44,12 +40,6 @@ if (oldDomain) {
 
 app.use(cors({ origin: process.env.CORS_ORIGIN || true, credentials: true }));
 app.use(express.json());
-
-// Ensure upload/backup dirs exist
-const uploadDir = process.env.UPLOAD_DIR || join(__dirname, '..', 'uploads');
-const backupDir = process.env.LOCAL_BACKUP_DIR || join(__dirname, '..', 'backups');
-await mkdir(uploadDir, { recursive: true });
-await mkdir(backupDir, { recursive: true });
 
 // Health (DB check optional)
 app.get('/api/health', async (_, res) => {
